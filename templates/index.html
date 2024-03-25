@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attack Category Prediction</title>
+    <link rel="stylesheet" type="text/css" href="styles.css">
+</head>
+<body>
+    <h1>Attack Category Prediction</h1>
+    <form id="attackForm" action="/predict" method="post">
+        <label for="proto">Transaction protocol:</label>
+        <input type="text" id="proto" name="proto" required placeholder="Write only protocol names"><br><br>
+        
+        <label for="state">Indicates to the state and its dependent protocol:</label>
+        <select id="state" name="state" required>
+            <option value="CON">CON</option>
+            <option value="INT">INT</option>
+            <option value="FIN">FIN</option>
+            <option value="URH">URH</option>
+            <option value="REQ">REQ</option>
+            <option value="ECO">ECO</option>
+            <option value="RST">RST</option>
+            <option value="CLO">CLO</option>
+            <option value="TXD">TXD</option>
+            <option value="URN">URN</option>
+            <option value="ACC">ACC</option>
+            <option value="PAR">PAR</option>
+            <option value="MAS">MAS</option>
+            <option value="TST">TST</option>
+            <option value="ECR">ECR</option>
+        </select><br><br>
+
+        <label for="sbytes">Source to destination transaction bytes:</label>
+        <input type="number" id="sbytes" name="sbytes" required placeholder="Write your bytes in inetger"><br><br>
+        
+        <label for="dbytes">Destination to source transaction bytes:</label>
+        <input type="number" id="dbytes" name="dbytes" required required placeholder="Write your bytes in inetger"><br><br>
+        
+        <label for="sttl">Source to destination time to live value:</label>
+        <input type="number" id="sttl" name="sttl" required required placeholder="Write your time to live in inetger"><br><br>
+        
+        <label for="dttl">Destination to source time to live value:</label>
+        <input type="number" id="dttl" name="dttl" required required placeholder="Write your time to live in inetger"><br><br>
+        
+        <label for="sloss">Source packets retransmitted or dropped:</label>
+        <input type="number" id="sloss" name="sloss" required required placeholder="Enter 1 if retransmitted"><br><br>
+        
+        <label for="dloss">Destination packets retransmitted or dropped:</label>
+        <input type="number" id="dloss" name="dloss" required required placeholder="Enter 1 if retransmitted"><br><br>
+        
+        <label for="service">Service:</label>
+        <select id="service" name="service" required>
+            <option value="dns">dns</option>
+            <option value="smtp">smtp</option>
+            <option value="http">http</option>
+            <option value="ftp-data">ftp-data</option>
+            <option value="ftp">ftp</option>
+            <option value="ssh">ssh</option>
+            <option value="pop3">pop3</option>
+            <option value="snmp">snmp</option>
+            <option value="ssl">ssl</option>
+            <option value="irc">irc</option>
+            <option value="radius">radius</option>
+            <option value="dhcp">dhcp</option>
+            <option value="dhcp">dhcp</option>
+        </select><br><br>
+        
+        <label for="ct_flw_http_mthd">No. of flows that has methods such as Get and Post in http service:</label>
+        <input type="number" id="ct_flw_http_mthd" name="ct_flw_http_mthd" required required placeholder="Write your value in inetger"><br><br>
+        
+        <label for="is_ftp_login">If the ftp session is accessed by user and password then 1 else 0:</label>
+        <select id="is_ftp_login" name="is_ftp_login" required placeholder="Write your value in inetger">
+            <option value="1">1</option>
+            <option value="0">0</option>
+        </select><br><br>
+        
+        <label for="ct_ftp_cmd">No of flows that has a command in ftp session:</label>
+        <input type="number" id="ct_ftp_cmd" name="ct_ftp_cmd" required placeholder="Write your value in inetger"><br><br>
+
+        <button type="submit" id="submitButton">Predict</button>
+    </form>
+    <div id="predictionResult"></div>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #93a4af; /* Background color */
+}
+
+h1 {
+    text-align: center;
+}
+
+form {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #cdd9e5; /* Form background color */
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+button[type="submit"] {
+    background-color: #1290e4;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    display: block;
+    margin: 0 auto; /* Center the button */
+}
+
+button[type="submit"]:hover {
+    background-color: #1290e4;
+}
+
+#predictionResult {
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+/* Animation for button */
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+button[type="submit"] {
+    animation: pulse 1s infinite;
+}
+
+    </style>
+
+    <script>
+        
+        document.getElementById("attackForm").addEventListener("submit", function(event) {
+            event.preventDefault(); // Prevent form submission
+            
+            // Check if all fields are filled
+            var isValid = true;
+            var inputs = document.querySelectorAll('input, select');
+            for (var i = 0; i < inputs.length; i++) {
+                if (!inputs[i].value) {
+                    isValid = false;
+                    break;
+                }
+            }
+
+            if (isValid) {
+                var formData = new FormData(this);
+
+                // Send a POST request to the server with form data
+                fetch("/predict", {
+                    method: "POST",
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("predictionResult").innerHTML = "Predicted Attack Category: " + data.predicted_attack_category;
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                });
+            } else {
+                alert("Please fill in all fields before submitting.");
+            }
+        });
+    </script>
+</body>
+</html>
